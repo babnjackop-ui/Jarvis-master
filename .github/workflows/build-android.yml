@@ -4,13 +4,11 @@ name: Build JARVIS Android APK
 on:
   workflow_dispatch:
   push:
-    branches:
-      - main
+    branches: [main]
 
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -24,36 +22,33 @@ jobs:
       - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.50.2'
           channel: stable
           cache: true
 
-      - name: Generate Android platform files
-        run: flutter create --platforms=android --project-name jarvis_holographic .
+      - name: Set up Gradle 9.3.1
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '9.3.1'
 
-      - name: Add microphone permission
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          p = Path("android/app/src/main/AndroidManifest.xml")
-          s = p.read_text()
-          permission = '    <uses-permission android:name="android.permission.RECORD_AUDIO"/>\n'
-          if "android.permission.RECORD_AUDIO" not in s:
-              s = s.replace("<application", permission + "    <application", 1)
-          p.write_text(s)
-          PY
-
-      - name: Install dependencies
+      - name: Install Flutter dependencies
         run: flutter pub get
+
+      # This archive did not include Gradle wrapper files. Generate them in CI.
+      - name: Generate Gradle wrapper
+        run: gradle -p android wrapper --gradle-version 9.3.1 --distribution-type all
 
       - name: Build release APK
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         run: flutter build apk --release --dart-define=OPENAI_API_KEY=$OPENAI_API_KEY
 
-      - name: Upload APK
+      - name: Upload release APK
         uses: actions/upload-artifact@v4
         with:
           name: JARVIS-release-APK
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
+          
+        
           
