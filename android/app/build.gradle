@@ -1,0 +1,17 @@
+plugins {
+    id 'com.android.application'
+    id 'org.jetbrains.kotlin.android'
+    id 'dev.flutter.flutter-gradle-plugin'
+}
+android {
+    namespace 'com.example.jarvis_holographic'
+    compileSdk flutter.compileSdkVersion
+    defaultConfig {
+        applicationId 'com.example.jarvis_holographic'
+        minSdk 23
+        targetSdk flutter.targetSdkVersion
+        versionCode 1
+        versionName '1.0'
+    }
+}
+flutter { source '../..' }
